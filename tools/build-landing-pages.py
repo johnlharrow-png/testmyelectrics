@@ -26,7 +26,7 @@ def ticks(items):
 
 
 def build(slug, title, description, h1, line, local_id, local_h2, local_body, areas=None, placeholder=None,
-          drop_homebuyer=False, own_canonical=True, extra=None, price=PRICE, post=None):
+          drop_homebuyer=False, own_canonical=True, extra=None, price=PRICE, post=None, who=None):
     p = SRC
     # /book-online's own "on the day" section is only for that page; each built page gets its own content instead
     p = re.sub(r'\s*<!-- book-online only: start.*?<!-- book-online only: end -->', '', p, count=1, flags=re.S)
@@ -42,6 +42,9 @@ def build(slug, title, description, h1, line, local_id, local_h2, local_body, ar
                  f'<link rel="canonical" href="https://www.testmyelectrics.com/{slug}">')
     p = swap(p, f'<h1>EICR certificates from {PRICE}</h1>', f'<h1>{h1} from {price}</h1>')
     p = re.sub(r'<p class="bo-line">.*?</p>', f'<p class="bo-line">{line}</p>', p, count=1, flags=re.S)
+    # Wayne's photo strip: "your electrician for {Town}" on the town pages (30 Nov 2026)
+    if who:
+        p = swap(p, '<span data-who-area>Essex &amp; East London</span>', f'<span data-who-area>{who}</span>')
     if placeholder:
         p = swap(p, 'placeholder="e.g. CM1 1AB"', f'placeholder="e.g. {placeholder}"')
     local = (f'    <section class="bo-section bo-local" aria-labelledby="{local_id}">\n'
@@ -419,6 +422,7 @@ for slug, town, districts, example, nearby in TOWNS:
                'Ilford and surrounding areas: postcodes <span data-coverage-areas>CM, SS, CO, RM, IG, E4, EN9, CB10 and CB11</span>.'),
         placeholder=example,
         own_canonical=True,
+        who=town,
     ))
 
 # Keyword pages (24 Nov 2026): one per search that used to land on /book-online, so the page Google checks for

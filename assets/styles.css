@@ -1311,3 +1311,15 @@ a.bo-rating[href]:hover .bo-rating-name { text-decoration: underline; text-under
 @media (max-width: 760px) {
   .bo-hero-offer { font-size: 13.5px; padding: 6px 11px; }
 }
+
+/* Wayne's photo under the headline (30 Nov 2026) */
+.bo-who { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.bo-who img { display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid rgba(255, 255, 255, .85); background: var(--ink-2); }
+.bo-who p { margin: 0; font-size: 15px; line-height: 1.35; color: rgba(255, 255, 255, .72); }
+.bo-who strong { display: block; color: #fff; font-weight: 700; }
+.bo-who p > span { display: block; }
+@media (max-width: 760px) {
+  .bo-who { gap: 10px; margin-top: 14px; }
+  .bo-who img { width: 48px; height: 48px; }
+  .bo-who p { font-size: 13.5px; }
+}
