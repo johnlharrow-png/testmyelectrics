@@ -30,11 +30,7 @@ def hero(eyebrow, h1, lead, card, actions=None):
           <h1 id="eg-title">{h1}</h1>
           <p class="eg-lead">{lead}</p>
           <div class="eg-actions">{actions}</div>
-          <!-- Wayne's photo on every page a Google click can land on (30 Nov 2026) -->
-          <div class="bo-who">
-            <picture><source type="image/webp" srcset="/assets/img/wayne-112.webp 2x, /assets/img/wayne-168.webp 3x"><img src="/assets/img/wayne-168.jpg" alt="Wayne Harrow" width="56" height="56" decoding="async"></picture>
-            <p><strong>Written by Wayne Harrow, your electrician for Essex &amp; East London</strong><span>NAPIT registered no. 64559</span></p>
-          </div>
+          <p class="eg-by">Written by the NAPIT-registered electricians at testmyelectrics.com.</p>
         </div>
 {card}
       </div>
@@ -284,11 +280,7 @@ pages.append(build_page(
           <h1 id="eg-title">Smoke and carbon monoxide alarm rules for landlords</h1>
           <p class="eg-lead">Since 1 October 2022, landlords in England must have a smoke alarm on every storey of a rented home, and a carbon monoxide (CO) alarm in any room with a fixed combustion appliance. Here is what that means in practice.</p>
           <div class="eg-actions"><a class="btn btn-volt" href="/#book" data-book="EICR_DOM,FIRE">Book an EICR with a free alarm check</a></div>
-          <!-- Wayne's photo on every page a Google click can land on (30 Nov 2026) -->
-          <div class="bo-who">
-            <picture><source type="image/webp" srcset="/assets/img/wayne-112.webp 2x, /assets/img/wayne-168.webp 3x"><img src="/assets/img/wayne-168.jpg" alt="Wayne Harrow" width="56" height="56" decoding="async"></picture>
-            <p><strong>Written by Wayne Harrow, your electrician for Essex &amp; East London</strong><span>NAPIT registered no. 64559</span></p>
-          </div>
+          <p class="eg-by">Written by the NAPIT-registered electricians at testmyelectrics.com.</p>
         </div>
         <figure class="eg-art"><img src="/assets/img/guide/alarms-house.svg" alt="A two-storey house with a smoke alarm on each storey and a CO alarm next to the boiler and the wood burner" width="360" height="330" decoding="async"></figure>
       </div>

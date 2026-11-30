@@ -65,11 +65,7 @@ MAIN = f'''  <main id="main">
             <a class="btn btn-volt" href="/#book" data-book="EICR_DOM">Book an EICR from {PRICE}</a>
             <a class="btn btn-ghost-light" href="#codes">See what the codes mean</a>
           </div>
-          <!-- Wayne's photo on every page a Google click can land on (30 Nov 2026) -->
-          <div class="bo-who">
-            <picture><source type="image/webp" srcset="/assets/img/wayne-112.webp 2x, /assets/img/wayne-168.webp 3x"><img src="/assets/img/wayne-168.jpg" alt="Wayne Harrow" width="56" height="56" decoding="async"></picture>
-            <p><strong>Written by Wayne Harrow, your electrician for Essex &amp; East London</strong><span>NAPIT registered no. 64559</span></p>
-          </div>
+          <p class="eg-by">Written by the NAPIT-registered electricians at testmyelectrics.com.</p>
         </div>
         <figure class="eg-report" aria-label="Example EICR summary">
           <div class="eg-report-head"><span>Example report</span><span>3-bed house</span></div>
