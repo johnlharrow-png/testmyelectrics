@@ -1308,6 +1308,10 @@ a.bo-rating[href]:hover .bo-rating-name { text-decoration: underline; text-under
 .bo-offer { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: rgba(18, 153, 74, .14); border: 1px solid rgba(74, 222, 128, .35); font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .9); }
 .bo-offer strong { color: #fff; }
 .bo-offer .icon { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #4ADE80; }
+/* The offer on a light section (the price table on /eicr-prices, 6 Dec 2026): dark text, darker green tick */
+.bo-more .bo-offer { color: #0C1840; }
+.bo-more .bo-offer strong { color: #0C1840; }
+.bo-more .bo-offer .icon { color: #12994A; }
 @media (max-width: 760px) {
   .bo-hero-offer { font-size: 13.5px; padding: 6px 11px; }
 }
