@@ -38,7 +38,7 @@ def faq_html(h2, items):
 
 def build(slug, title, description, h1, line, local_id, local_h2, local_body, areas=None, placeholder=None,
           drop_homebuyer=False, own_canonical=True, extra=None, price=PRICE, post=None, who=None,
-          faq=None, extra_first=False, drop_prices=False):
+          faq=None, extra_first=False, drop_prices=False, cta=None):
     p = SRC
     # /book-online's own "on the day" section is only for that page; each built page gets its own content instead
     p = re.sub(r'\s*<!-- book-online only: start.*?<!-- book-online only: end -->', '', p, count=1, flags=re.S)
@@ -85,6 +85,12 @@ def build(slug, title, description, h1, line, local_id, local_h2, local_body, ar
         p = re.sub(r'(<h2 id="bo-areas">)[^<]*(</h2>\s*)<p>.*?</p>', r'\g<1>' + areas[0] + r'\g<2>' + f'<p>{areas[1]}</p>',
                    p, count=1, flags=re.S)
     p = p.replace('<!-- Ad landing page:', f'<!-- Generated from book-online.html by tools/build-landing-pages.py. Ad landing page:', 1)
+    # 6 Dec 2026: Google says the landing page "should also mirror the call-to-action in your ad text"
+    # (support.google.com/google-ads/answer/6238826). book-online.html's buttons say "Book your EICR online", as the
+    # EICR ads do; a page whose ads say something else (cta) gets that on every button instead.
+    if cta:
+        assert p.count('Book your EICR online') >= 5, 'buttons not found'
+        p = p.replace('Book your EICR online', cta)
     if post:
         p = post(p)
     with open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8', newline='\n') as f:
@@ -231,6 +237,7 @@ pages.append(build(
     + f'<p>Several properties? Email {EMAIL} for a portfolio price. Letting agent? '
       '<a href="/letting-agents">Open an agent account</a>.</p>',
     extra=LANDLORD_EXTRA,
+    cta='Book your landlord EICR',  # the landlord ads: "Book Your Landlord EICR"
 ))
 
 # 6 Dec 2026: this page's own questions in place of the shared FAQ (see TEST_FAQ further down)
@@ -274,6 +281,7 @@ pages.append(build(
         'Haven\'t had the wiring checked for 10 years, or notice scorch marks, tripping or flickering lights.',
     ]),
     extra=ESC_EXTRA, extra_first=True, faq=ESC_FAQ,
+    cta='Book your safety inspection',  # the ad: "Book a full electrical safety inspection (EICR)"
 ))
 
 # Town pages. Postcodes checked on the booking app on 23 Nov 2026.
@@ -594,8 +602,8 @@ PRICES_EXTRA = section('bo-price-how', 'How the price is worked out', (
     # 6 Dec 2026: this table replaces the shared price cards on /eicr-prices, so it carries their offer and button
     '<p class="bo-offer"><svg class="icon"><use href="#i-alarm"/></svg><span><strong>Free smoke, heat &amp; CO alarm '
     'check</strong> with every EICR: up to 6 mains-interlinked or battery alarms. Tick it when you book.</span></p>'
-    '<p><a class="btn btn-volt" href="/#book" data-book="EICR_DOM" data-check-prices="EICR_DOM">Check dates &amp; '
-    'prices</a></p>'
+    '<p><a class="btn btn-volt" href="/#book" data-book="EICR_DOM" data-check-prices="EICR_DOM">Book your EICR '
+    'online</a></p>'
     '<p>Every circuit over <span data-cfg="pricing.EICR_DOM.included">8</span> is '
     '<span data-price="EICR_DOM.extra">£15</span> + VAT. For example, a 3-bedroom house with 10 circuits pays the '
     '3-bedroom price plus 2 extra circuits.</p>'
@@ -779,6 +787,7 @@ pages.append(build(
     ])
     + '<p>What the results mean: <a href="/eicr-explained">C1, C2, C3 and FI explained</a>.</p>',
     extra=TEST_EXTRA, extra_first=True, faq=TEST_FAQ,
+    cta='Book an EICR test online',  # the ad: "Book an EICR Test Online"
     own_canonical=True,
 ))
 
@@ -801,6 +810,7 @@ pages.append(build(
     ]),
     areas=AREAS,
     extra=NEAR_EXTRA, extra_first=True, faq=NEAR_FAQ,
+    cta='Book a local EICR online',  # the ad: "Book a Local EICR Online"
     own_canonical=True,
 ))
 
@@ -861,6 +871,7 @@ pages.append(build(
     ])
     + f'<p>{HOW_OFTEN} <a href="/eicr-explained">What the codes mean</a>.</p>',
     extra=CERT_EXTRA,
+    cta='Book your EICR certificate',  # the ad: "Book Your EICR Certificate"
 ))
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -886,7 +897,7 @@ HB_PRICES = (
     '            <p class="bo-offer"><svg class="icon"><use href="#i-alarm"/></svg><span><strong>Free smoke, heat &amp; CO '
     'alarm check</strong> with every homebuyer\'s report: up to 6 mains-interlinked or battery alarms. Tick it when you '
     'book.</span></p>\n'
-    '            <a class="btn btn-volt" href="/#book" data-book="HOMEBUYER" data-check-prices="HOMEBUYER">Check dates &amp; prices</a>\n'
+    '            <a class="btn btn-volt" href="/#book" data-book="HOMEBUYER" data-check-prices="HOMEBUYER">Book your homebuyer&rsquo;s report</a>\n'
     '          </article>\n'
     '          <article class="price-card bo-homebuyer" id="eicr-only">\n'
     '            <h3>Just need an EICR?</h3>\n'
@@ -907,8 +918,10 @@ def homebuyer_page(p):
     p = swap(p, 'Free smoke &amp; CO alarm check with every EICR</p>', 'Free smoke &amp; CO alarm check with every homebuyer\'s report</p>')
     # header button, phone menu and phone bar: without JavaScript they open the booking app at the homebuyer's report
     p = p.replace('data-book="EICR_DOM" data-check-prices=""', 'data-book="HOMEBUYER" data-check-prices=""')
-    p = p.replace('<a class="btn btn-volt" href="/#book" data-book="EICR_DOM">Check dates &amp; prices</a>',
-                  '<a class="btn btn-volt" href="/#book" data-book="HOMEBUYER">Check dates &amp; prices</a>')
+    p = p.replace('<a class="btn btn-volt" href="/#book" data-book="EICR_DOM">Book your EICR online</a>',
+                  '<a class="btn btn-volt" href="/#book" data-book="HOMEBUYER">Book your EICR online</a>')
+    # 6 Dec 2026: the header, menu, booking box and phone bar buttons name the homebuyer's report
+    p = p.replace('Book your EICR online', 'Book your homebuyer&rsquo;s report')
     # price cards: the homebuyer's report first, the plain EICR second
     p = re.sub(r'<h2 id="bo-prices">.*?</h2>\s*<div class="bo-price-grid">.*?</article>\s*</div>', lambda m: HB_PRICES, p,
                count=1, flags=re.S)
