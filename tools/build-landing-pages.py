@@ -25,8 +25,20 @@ def ticks(items):
     return '<ul class="bo-ticks">' + ''.join(f'<li>{TICK}<span>{i}</span></li>' for i in items) + '</ul>'
 
 
+def faq_html(h2, items):
+    """The page's own questions, in the FAQ's markup (6 Dec 2026: the shared FAQ was the biggest block every built
+    page copied word for word from /book-online)."""
+    rows = ''.join(
+        '          <details>\n'
+        f'            <summary>{q}<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>\n'
+        f'            <div class="faq-a">\n              <p>{a}</p>\n            </div>\n'
+        '          </details>\n' for q, a in items)
+    return f'<h2 id="bo-faq">{h2}</h2>\n        <div class="faq">\n{rows}          '
+
+
 def build(slug, title, description, h1, line, local_id, local_h2, local_body, areas=None, placeholder=None,
-          drop_homebuyer=False, own_canonical=True, extra=None, price=PRICE, post=None, who=None):
+          drop_homebuyer=False, own_canonical=True, extra=None, price=PRICE, post=None, who=None,
+          faq=None, extra_first=False, drop_prices=False):
     p = SRC
     # /book-online's own "on the day" section is only for that page; each built page gets its own content instead
     p = re.sub(r'\s*<!-- book-online only: start.*?<!-- book-online only: end -->', '', p, count=1, flags=re.S)
@@ -51,9 +63,22 @@ def build(slug, title, description, h1, line, local_id, local_h2, local_body, ar
              f'      <div class="container">\n        <h2 id="{local_id}">{local_h2}</h2>\n'
              f'        {local_body}\n      </div>\n    </section>\n\n')
     p = swap(p, '    <!-- 3. Prices', local + '    <!-- 3. Prices')
-    # A longer section of the page's own (25 Nov 2026), after How it works, so the prices stay high on the page
-    if extra:
+    # A longer section of the page's own (25 Nov 2026), after How it works, so the prices stay high on the page.
+    # extra_first (6 Dec 2026): straight under the first screen instead, so what answers the search comes before the
+    # blocks every page shares (prices, clients, How it works). Landing page experience stayed "Below average" on the
+    # pages whose own content sat under those.
+    if extra and extra_first:
+        p = swap(p, '    <!-- 3. Prices', extra + '\n\n    <!-- 3. Prices')
+    elif extra:
         p = swap(p, '    <!-- 5. Reviews', extra + '\n\n    <!-- 5. Reviews')
+    # /eicr-prices: its own price table replaces the shared price cards (the clients strip after them stays)
+    if drop_prices:
+        p, n = re.subn(r'    <!-- 3\. Prices.*?</section>\n\n', '', p, count=1, flags=re.S)
+        assert n == 1, 'price section not found'
+    # The page's own questions instead of the shared FAQ
+    if faq:
+        p, n = re.subn(r'<h2 id="bo-faq">.*?(?=<p class="faq-more">)', lambda m: faq_html(*faq), p, count=1, flags=re.S)
+        assert n == 1, 'FAQ not found'
     if drop_homebuyer:
         p = re.sub(r'\s*<article class="price-card bo-homebuyer".*?</article>', '', p, count=1, flags=re.S)
     if areas:
@@ -208,6 +233,29 @@ pages.append(build(
     extra=LANDLORD_EXTRA,
 ))
 
+# 6 Dec 2026: this page's own questions in place of the shared FAQ (see TEST_FAQ further down)
+ESC_FAQ = ('Electrical safety certificate questions', [
+    ('Is an electrical safety certificate a legal requirement?',
+     'For landlords in England, yes: a rented home needs an EICR at least every 5 years. If you live in your home, '
+     'it isn\'t a legal requirement, but a test every 10 years is recommended, and whenever you move in.'),
+    ('How long is an electrical safety certificate valid?',
+     'The report gives the date the next inspection is due. For a rented home that\'s at most 5 years, or sooner if '
+     'the report says so. We email you before it\'s due.'),
+    ('Do I need one to sell my house?',
+     'It isn\'t a legal requirement, but buyers and their solicitors often ask, and a recent report answers their '
+     'questions early. <a href="/eicr-selling-a-house">EICRs when you buy or sell</a>.'),
+    ('Is it the same as a Part P certificate?',
+     'No. A building regulations compliance certificate, often called Part P, is for new work that has to be '
+     'notified, such as a new fuse board or circuit. An EICR reports on the condition of the whole existing '
+     'installation.'),
+    ('Do I still get a certificate if the result is Unsatisfactory?',
+     'Yes, you get the full report either way. It lists what needs doing, and we quote for the work. Once it\'s done '
+     'you get a certificate for the work to keep with the report.'),
+    ('How much is an electrical safety certificate?',
+     'From <span data-price="EICR_DOM.studio">£79</span> + VAT, by the size of your home. You see the full price, '
+     'including VAT, before you pay. <a href="/eicr-prices">Prices by size of home</a>.'),
+])
+
 pages.append(build(
     'electrical-safety-certificate',
     'Electrical safety certificate (EICR) from £79 + VAT | Essex & East London',
@@ -225,7 +273,7 @@ pages.append(build(
         'Buy or sell a home: our homebuyer\'s report adds repair prices to help you negotiate.',
         'Haven\'t had the wiring checked for 10 years, or notice scorch marks, tripping or flickering lights.',
     ]),
-    extra=ESC_EXTRA,
+    extra=ESC_EXTRA, extra_first=True, faq=ESC_FAQ,
 ))
 
 # Town pages. Postcodes checked on the booking app on 23 Nov 2026.
@@ -398,6 +446,45 @@ def join(items):
     return ', '.join(items[:-1]) + ' and ' + items[-1] if len(items) > 1 else items[0]
 
 
+# 6 Dec 2026: each town page's own questions in place of the FAQ copied from /book-online. The council for each town
+# is the one named in its LOCAL text above (checked 23 Nov 2026).
+COUNCIL = {
+    'chelmsford': 'Chelmsford City Council', 'colchester': 'Colchester City Council',
+    'southend': 'Southend-on-Sea City Council', 'basildon': 'Basildon Borough Council',
+    'benfleet': 'Castle Point Borough Council', 'billericay': 'Basildon Borough Council',
+    'brentwood': 'Brentwood Borough Council', 'harlow': 'Harlow Council',
+    'leigh-on-sea': 'Southend-on-Sea City Council', 'romford': 'The London Borough of Havering',
+    'east-london': 'Your borough council (Redbridge, Barking and Dagenham, Waltham Forest or Havering)',
+}
+
+
+def town_faq(slug, town, pcs, nearby):
+    council = COUNCIL[slug]
+    return (f'EICRs in {town}: your questions', [
+        (f'Do you cover all of {town}?',
+         f'We cover {pcs}, including {nearby}. Enter your postcode in the booking box at the top of this page: it '
+         f'checks we cover it and shows the free dates before you pay anything.'),
+        (f'Do I need an EICR to rent out a home in {town}?',
+         'Yes. Every rented home in England needs an EICR at least every 5 years, with a copy for your tenants within '
+         f'28 days. {council} can ask for a copy in writing, and you then have 7 days to send it. Your report is saved '
+         'in your online account, ready to send.'),
+        (f'How soon can you test a property in {town}?',
+         f'The booking box shows the next free dates for your {town} postcode. Appointments are Monday to Friday, '
+         'with an arrival window in the morning (8:30 to 12:30) or the afternoon (12:30 to 4:30).'),
+        (f'Is the price different in {town}?',
+         f'No. The same fixed prices apply across {town} and the rest of our area, from '
+         '<span data-price="EICR_DOM.studio">£79</span> + VAT by the size of your home. Parking charges are only '
+         'added if we have to pay them.'),
+        (f'Do I need an EICR to sell a home in {town}?',
+         'It isn\'t a legal requirement, but buyers and their solicitors often ask, and a recent report answers their '
+         'questions early. Buying instead? Our <a href="/homebuyer-electrical-report">homebuyer\'s report</a> adds a '
+         'price for each repair, so you can negotiate before you exchange.'),
+        ('Who carries out the test?',
+         'One of our own NAPIT-registered electricians, never a subcontractor. You can check our NAPIT registration '
+         '(no. 64559) and TrustMark listing from the links near the top of this page.'),
+    ])
+
+
 for slug, town, districts, example, nearby in TOWNS:
     pcs = join(districts)
     extra = (' For homes in East London we cover E4 and the IG and RM postcodes listed; other E postcodes '
@@ -423,6 +510,7 @@ for slug, town, districts, example, nearby in TOWNS:
         placeholder=example,
         own_canonical=True,
         who=town,
+        faq=town_faq(slug, town, pcs, nearby),
     ))
 
 # Keyword pages (24 Nov 2026): one per search that used to land on /book-online, so the page Google checks for
@@ -503,6 +591,11 @@ PRICES_EXTRA = section('bo-price-how', 'How the price is worked out', (
     '<div class="bo-table-wrap"><table class="bo-table"><caption>Prices by size of home</caption>'
     '<thead><tr><th scope="col">Home</th><th scope="col">EICR</th><th scope="col">Homebuyer\'s report</th></tr></thead>'
     f'<tbody>{PRICE_ROWS}</tbody></table></div>'
+    # 6 Dec 2026: this table replaces the shared price cards on /eicr-prices, so it carries their offer and button
+    '<p class="bo-offer"><svg class="icon"><use href="#i-alarm"/></svg><span><strong>Free smoke, heat &amp; CO alarm '
+    'check</strong> with every EICR: up to 6 mains-interlinked or battery alarms. Tick it when you book.</span></p>'
+    '<p><a class="btn btn-volt" href="/#book" data-book="EICR_DOM" data-check-prices="EICR_DOM">Check dates &amp; '
+    'prices</a></p>'
     '<p>Every circuit over <span data-cfg="pricing.EICR_DOM.included">8</span> is '
     '<span data-price="EICR_DOM.extra">£15</span> + VAT. For example, a 3-bedroom house with 10 circuits pays the '
     '3-bedroom price plus 2 extra circuits.</p>'
@@ -548,25 +641,29 @@ REPORT_EXTRA = section('bo-when', 'When do you need an EICR?', (
 ))
 
 # 28 Nov 2026: more of each page's own, so /eicr-prices and the EICR report page stand on their own like /eicr-certificate.
-PRICES_EXTRA += section('bo-price-faq', 'EICR cost questions', (
-    '<dl class="bo-defs">'
-    '<div><dt>Why do EICR prices vary so much?</dt><dd>An EICR takes longer the more circuits and rooms there are. A '
-    'single price for every home means small flats pay for time they don\'t use, or big houses get rushed. We price by '
-    'size and count the circuits on the day, so you pay for your home and nothing else.</dd></div>'
-    '<div><dt>Is a cheaper EICR a worse one?</dt><dd>It can be. A proper EICR tests every circuit and records the '
-    'readings, circuit by circuit. A "certificate" with no schedule of test results isn\'t a full EICR, and a letting '
-    'agent or council may not accept it. Ours always includes the full test results.</dd></div>'
-    '<div><dt>Is VAT included?</dt><dd>Prices on this page are + VAT. The booking page shows the full price including '
-    'VAT before you pay, and your VAT invoice is saved in your online account.</dd></div>'
-    '<div><dt>Do I pay anything on the day?</dt><dd>No. You pay when you book. The only extras are circuits over '
-    '<span data-cfg="pricing.EICR_DOM.included">8</span>, which our electrician tells you about on the day, and any '
-    'parking or congestion charges we have to pay.</dd></div>'
-    '<div><dt>What if the report finds problems?</dt><dd>The EICR price stays the same whatever it finds. Repairs are '
-    'quoted separately with photos, and you\'re free to use any qualified electrician for them.</dd></div>'
-    '<div><dt>Do landlords pay the same?</dt><dd>Yes, the same prices by size of home. We can send the report to you, '
-    'your letting agent and your tenants, and remind you before the next one is due.</dd></div>'
-    '</dl>'
-))
+# 6 Dec 2026: these were a section of their own; they're now /eicr-prices' FAQ, in place of the shared one.
+PRICE_FAQ = ('EICR cost questions', [
+    ('Why do EICR prices vary so much?',
+     'An EICR takes longer the more circuits and rooms there are. A single price for every home means small flats pay '
+     'for time they don\'t use, or big houses get rushed. We price by size and count the circuits on the day, so you '
+     'pay for your home and nothing else.'),
+    ('Is a cheaper EICR a worse one?',
+     'It can be. A proper EICR tests every circuit and records the readings, circuit by circuit. A "certificate" with '
+     'no schedule of test results isn\'t a full EICR, and a letting agent or council may not accept it. Ours always '
+     'includes the full test results.'),
+    ('Is VAT included?',
+     'Prices on this page are + VAT. The booking page shows the full price including VAT before you pay, and your VAT '
+     'invoice is saved in your online account.'),
+    ('Do I pay anything on the day?',
+     'No. You pay when you book. The only extras are circuits over <span data-cfg="pricing.EICR_DOM.included">8</span>, '
+     'which our electrician tells you about on the day, and any parking or congestion charges we have to pay.'),
+    ('What if the report finds problems?',
+     'The EICR price stays the same whatever it finds. Repairs are quoted separately with photos, and you\'re free to '
+     'use any qualified electrician for them.'),
+    ('Do landlords pay the same?',
+     'Yes, the same prices by size of home. We can send the report to you, your letting agent and your tenants, and '
+     'remind you before the next one is due.'),
+])
 
 REPORT_EXTRA += section('bo-report-day', 'How long an EICR takes, and getting ready', (
     '<p>Most flats take a morning or an afternoon. A 3 or 4-bedroom house can take most of the day, depending on '
@@ -589,6 +686,78 @@ REPORT_EXTRA += section('bo-report-day', 'How long an EICR takes, and getting re
       'sample (PDF)</a></p>'
 ), 'bo-sample-wrap')
 
+# ---------------------------------------------------------------------------------------------------------------
+# 6 Dec 2026, Wayne: these pages' landing page experience is still "Below average", fix them. Each keyword page
+# now has its own questions in place of the FAQ every page copied from /book-online, and its own content straight
+# under the first screen. Answers follow terms.html (access, the 5-minute wait, rescheduling, extra circuits).
+# ---------------------------------------------------------------------------------------------------------------
+TEST_FAQ = ('EICR test questions', [
+    ('Will the power be off all day?',
+     'No. Most of the inspection is done with the power on. It goes off for short spells while circuits are tested, '
+     'so save any work, and expect to reset clocks and timers afterwards.'),
+    ('Do you need to lift floors or open walls?',
+     'No. We take the cover off the fuse board and open a sample of sockets, switches and light fittings to check the '
+     'connections inside, then put everything back. Cables buried in walls and floors aren\'t opened up: anything we '
+     'can\'t see is listed in the report.'),
+    ('How should I get ready for the test?',
+     'Clear the area around the fuse board, make sure we can get into every room, and unplug electrical items so the '
+     'sockets can be tested. Tell us about anything that mustn\'t be switched off, such as medical equipment or a '
+     'freezer full of food.'),
+    ('What happens if a test fails?',
+     'Each problem is coded C1, C2, C3 or FI. If we find a danger (C1), we make it safe before we leave, with your '
+     'agreement. Anything else that needs work is quoted separately with photos, and nothing is done without your '
+     'approval. <a href="/eicr-explained">The codes explained</a>.'),
+    ('Do you test smoke alarms too?',
+     'Yes, free with every EICR: up to 6 mains-interlinked or battery smoke, heat and carbon monoxide alarms. Tick '
+     'the alarm check when you book.'),
+    ('Can I watch, or stay in the house?',
+     'Of course. You don\'t have to be there, though: someone aged 18 or over can let us in, or you can arrange '
+     'access with your tenant, your letting agent or a key safe.'),
+])
+
+NEAR_FAQ = ('Local EICR questions', [
+    ('How do I know you cover my postcode?',
+     'Enter it in the booking box at the top of this page. It checks we cover it and shows the dates our '
+     'electricians are free near you, before you pay anything.'),
+    ('Is there a travel charge?',
+     'No. The prices are the same wherever you are in our area. Parking or congestion charges are only added if we '
+     'have to pay them.'),
+    ('Are your electricians local?',
+     'Yes. Our own NAPIT-registered electricians work across Essex and East London, and the work is never '
+     'subcontracted to someone you haven\'t heard of.'),
+    ('Which days and times can I book?',
+     'Monday to Friday, with an arrival window in the morning (8:30 to 12:30) or the afternoon (12:30 to 4:30). The '
+     'booking box shows the free dates for your postcode.'),
+    ('Can I book for a property I don\'t live in?',
+     'Yes. Landlords and letting agents book for rented homes all the time: add your tenant\'s or agent\'s details '
+     'and we arrange access with them.'),
+    ('What if I need to change the date?',
+     'You can reschedule free of charge up to 24 hours before your appointment, through your online account or by '
+     'email.'),
+])
+
+REPORT_FAQ = ('Electrical installation condition report questions', [
+    ('What\'s the difference between an EICR and an EIC?',
+     'An EICR reports on the condition of wiring that\'s already there. An Electrical Installation Certificate (EIC) '
+     'is issued for new work, such as a rewire, a new circuit or a new fuse board, by the electrician who did it.'),
+    ('Does an EICR cover plug-in appliances?',
+     'No. It covers the fixed installation: the fuse board, wiring, sockets, switches and fittings. Plug-in '
+     'appliances are checked by PAT testing, which can be added to the same visit.'),
+    ('Can an electrical installation condition report fail?',
+     'The result is Satisfactory or Unsatisfactory. Any C1 or C2 makes it Unsatisfactory. You still get the full '
+     'report, with a quote for the work, and nothing is done without your approval.'),
+    ('How much does an electrical installation condition report cost?',
+     'From <span data-price="EICR_DOM.studio">£79</span> + VAT, by the size of your home, for one fuse board with up '
+     'to <span data-cfg="pricing.EICR_DOM.included">8</span> circuits. <a href="/eicr-prices">Prices by size of '
+     'home</a>.'),
+    ('What if there\'s a second fuse board?',
+     'Some homes have another one in a garage or outbuilding. If we find one, we tell you before we test it whether '
+     'there\'s any extra charge.'),
+    ('Who gets a copy of the report?',
+     'It\'s emailed to you by the next working day and saved in your online account. Landlords can forward it to '
+     'their tenants and letting agent, and download it again whenever the council asks.'),
+])
+
 pages.append(build(
     'eicr-test',
     'EICR test from £79 + VAT | Essex & East London | testmyelectrics.com',
@@ -609,7 +778,7 @@ pages.append(build(
         'Your report is emailed by the next working day and saved in your online account.',
     ])
     + '<p>What the results mean: <a href="/eicr-explained">C1, C2, C3 and FI explained</a>.</p>',
-    extra=TEST_EXTRA,
+    extra=TEST_EXTRA, extra_first=True, faq=TEST_FAQ,
     own_canonical=True,
 ))
 
@@ -631,7 +800,7 @@ pages.append(build(
         'Your report is emailed by the next working day and saved in your online account.',
     ]),
     areas=AREAS,
-    extra=NEAR_EXTRA,
+    extra=NEAR_EXTRA, extra_first=True, faq=NEAR_FAQ,
     own_canonical=True,
 ))
 
@@ -652,7 +821,9 @@ pages.append(build(
     + '<h3 class="bo-local-h3">What can add to the cost</h3>'
     + f'<p>{EXTRA} Any repairs are quoted separately, and nothing is done without your approval.</p>'
     + '<p>Prices for your home are below. More detail: <a href="/eicr-cost">how much an EICR costs</a>.</p>',
-    extra=PRICES_EXTRA,
+    extra=PRICES_EXTRA, extra_first=True, drop_prices=True, faq=PRICE_FAQ,
+    # the price table takes over #pricing, which the menu's "Prices" link jumps to
+    post=lambda p: swap(p, 'aria-labelledby="bo-price-how"', 'id="pricing" aria-labelledby="bo-price-how"'),
     own_canonical=True,
 ))
 
@@ -669,7 +840,7 @@ pages.append(build(
     f'<p>It lists anything that needs attention, with a code for each: {CODES}. Any C1 or C2 makes the report '
     'Unsatisfactory; C3 and FI don\'t.</p>'
     f'<p>{HOW_OFTEN} <a href="/eicr-explained">The codes explained</a>.</p>',
-    extra=REPORT_EXTRA,
+    extra=REPORT_EXTRA, extra_first=True, faq=REPORT_FAQ,
     own_canonical=True,
 ))
 

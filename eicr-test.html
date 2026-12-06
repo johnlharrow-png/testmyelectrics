@@ -178,6 +178,13 @@
       </div>
     </section>
 
+    <section class="bo-section bo-more " aria-labelledby="bo-tests">
+      <div class="container">
+        <h2 id="bo-tests">The tests in an EICR, one by one</h2>
+        <p>An EICR is a visual inspection followed by a set of tests that BS 7671 sets out. Some are done with the power off ("dead" tests), and some with it on ("live" tests). Here's what each one checks, in plain English.</p><dl class="bo-defs"><div><dt>Visual inspection</dt><dd>The fuse board, cables, sockets, switches and fittings are checked for damage, overheating, missing covers and anything not up to standard. A sample of accessories is opened up to check the connections inside.</dd></div><div><dt>Continuity of protective conductors</dt><dd>Checks the earth wire runs unbroken from the fuse board to every point, so a fault would trip the circuit instead of making metalwork live. Recorded as R1 + R2.</dd></div><div><dt>Ring final circuits</dt><dd>Most socket circuits are wired as a ring. Each leg of the ring is measured to make sure it's complete, with no breaks or wrong connections.</dd></div><div><dt>Insulation resistance</dt><dd>A test voltage, usually 500 V, checks the insulation between the wires is sound, so current can't leak where it shouldn't.</dd></div><div><dt>Polarity</dt><dd>Checks switches and fuses are on the live wire, not the neutral, so switching something off really makes it safe.</dd></div><div><dt>Earth fault loop impedance</dt><dd>With the power on, measures how easily fault current can flow, to confirm each circuit breaker or fuse would disconnect a fault fast enough. Recorded as Zs, against the maximum allowed for that device.</dd></div><div><dt>Prospective fault current</dt><dd>The largest current a fault could draw at the fuse board, to check the devices fitted can safely handle it.</dd></div><div><dt>RCD tests</dt><dd>Each RCD is tripped on purpose to check it switches off fast enough to protect you from an electric shock, and its test button is checked too.</dd></div></dl><p>Every result goes into the schedule of test results in your report, circuit by circuit. <a href="/eicr-certificate#bo-sample">See a sample report</a>.</p><h3>What can limit the inspection</h3><p>Cables buried in walls, floors and ceilings can't be seen, and some areas, like a boarded-out loft or a fuse board behind fitted units, may be hard to reach. Anything that couldn't be checked is listed in the report as a limitation, so you know exactly what was covered.</p>
+      </div>
+    </section>
+
     <!-- 3. Prices: EICR only, with the homebuyer's report as a smaller second card -->
     <section class="bo-section bo-prices" id="pricing" aria-labelledby="bo-prices">
       <div class="container">
@@ -255,13 +262,6 @@
       </div>
     </section>
 
-    <section class="bo-section bo-more " aria-labelledby="bo-tests">
-      <div class="container">
-        <h2 id="bo-tests">The tests in an EICR, one by one</h2>
-        <p>An EICR is a visual inspection followed by a set of tests that BS 7671 sets out. Some are done with the power off ("dead" tests), and some with it on ("live" tests). Here's what each one checks, in plain English.</p><dl class="bo-defs"><div><dt>Visual inspection</dt><dd>The fuse board, cables, sockets, switches and fittings are checked for damage, overheating, missing covers and anything not up to standard. A sample of accessories is opened up to check the connections inside.</dd></div><div><dt>Continuity of protective conductors</dt><dd>Checks the earth wire runs unbroken from the fuse board to every point, so a fault would trip the circuit instead of making metalwork live. Recorded as R1 + R2.</dd></div><div><dt>Ring final circuits</dt><dd>Most socket circuits are wired as a ring. Each leg of the ring is measured to make sure it's complete, with no breaks or wrong connections.</dd></div><div><dt>Insulation resistance</dt><dd>A test voltage, usually 500 V, checks the insulation between the wires is sound, so current can't leak where it shouldn't.</dd></div><div><dt>Polarity</dt><dd>Checks switches and fuses are on the live wire, not the neutral, so switching something off really makes it safe.</dd></div><div><dt>Earth fault loop impedance</dt><dd>With the power on, measures how easily fault current can flow, to confirm each circuit breaker or fuse would disconnect a fault fast enough. Recorded as Zs, against the maximum allowed for that device.</dd></div><div><dt>Prospective fault current</dt><dd>The largest current a fault could draw at the fuse board, to check the devices fitted can safely handle it.</dd></div><div><dt>RCD tests</dt><dd>Each RCD is tripped on purpose to check it switches off fast enough to protect you from an electric shock, and its test button is checked too.</dd></div></dl><p>Every result goes into the schedule of test results in your report, circuit by circuit. <a href="/eicr-certificate#bo-sample">See a sample report</a>.</p><h3>What can limit the inspection</h3><p>Cables buried in walls, floors and ceilings can't be seen, and some areas, like a boarded-out loft or a fuse board behind fitted units, may be hard to reach. Anything that couldn't be checked is listed in the report as a limitation, so you know exactly what was covered.</p>
-      </div>
-    </section>
-
     <!-- 5. Reviews: built from config.reviews.items by site.js; hidden while there are none -->
     <section class="bo-section" id="reviews" aria-labelledby="bo-reviews" data-reviews-list hidden>
       <div class="container">
@@ -273,48 +273,42 @@
     <!-- 6. FAQ (wording from the homepage FAQ and the booking terms) -->
     <section class="bo-section bo-faq" id="faq" aria-labelledby="bo-faq">
       <div class="container">
-        <h2 id="bo-faq">EICR questions</h2>
+        <h2 id="bo-faq">EICR test questions</h2>
         <div class="faq">
           <details>
-            <summary>What is an EICR?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary>Will the power be off all day?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-a">
-              <p>An Electrical Installation Condition Report: a full inspection and test of your wiring, fuse board, sockets and fittings against the UK wiring regulations (BS 7671), with a certificate showing whether it's safe. <a href="/eicr-explained">What an EICR checks and what the codes mean</a>.</p>
+              <p>No. Most of the inspection is done with the power on. It goes off for short spells while circuits are tested, so save any work, and expect to reset clocks and timers afterwards.</p>
             </div>
           </details>
           <details>
-            <summary>How often do landlords need one?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary>Do you need to lift floors or open walls?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-a">
-              <p>At least every 5 years, under the Electrical Safety Standards in the Private Rented Sector Regulations 2020. Give a copy to existing tenants within 28 days, to new tenants before they move in, and to the council within 7 days if they ask.</p>
+              <p>No. We take the cover off the fuse board and open a sample of sockets, switches and light fittings to check the connections inside, then put everything back. Cables buried in walls and floors aren't opened up: anything we can't see is listed in the report.</p>
             </div>
           </details>
           <details>
-            <summary>How long does it take?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary>How should I get ready for the test?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-a">
-              <p>Inspection times vary with the size of the property and how many circuits it has. The power will be off for short periods while circuits are tested, so it's worth saving any work and resetting clocks afterwards.</p>
+              <p>Clear the area around the fuse board, make sure we can get into every room, and unplug electrical items so the sockets can be tested. Tell us about anything that mustn't be switched off, such as medical equipment or a freezer full of food.</p>
             </div>
           </details>
           <details>
-            <summary>When do I get the certificate?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary>What happens if a test fails?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-a">
-              <p>By the next working day, and only once your booking is paid in full. It's emailed to you and goes into <a href="/#book" data-portal>your online account</a> to download. If our engineer found more circuits than you booked, or we had to pay for parking, that final bill needs paying before the certificate is issued.</p>
+              <p>Each problem is coded C1, C2, C3 or FI. If we find a danger (C1), we make it safe before we leave, with your agreement. Anything else that needs work is quoted separately with photos, and nothing is done without your approval. <a href="/eicr-explained">The codes explained</a>.</p>
             </div>
           </details>
           <details>
-            <summary>What if something fails?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary>Do you test smoke alarms too?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-a">
-              <p>We explain any C1 or C2 issues in plain English and quote for the work. Nothing is done without your approval. Landlords must complete remedial work within 28 days, or sooner if the report says so. <a href="/eicr-explained#codes">C1, C2, C3 and FI explained</a>.</p>
+              <p>Yes, free with every EICR: up to 6 mains-interlinked or battery smoke, heat and carbon monoxide alarms. Tick the alarm check when you book.</p>
             </div>
           </details>
           <details>
-            <summary>Can I change the date?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary>Can I watch, or stay in the house?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-a">
-              <p>Yes, free of charge, up to 24 hours before your appointment. See our <a href="/terms#appointments">booking terms</a>.</p>
-            </div>
-          </details>
-          <details>
-            <summary>Do I need to be home?<span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
-            <div class="faq-a">
-              <p>Not necessarily. Someone aged 18 or over needs to be there to let us in, or you can arrange access, for example with your tenant, your letting agent or a key safe. If no one answers when our engineer arrives, they'll wait 5 minutes and then leave, and the visit counts as missed. Before we arrive, please clear any furniture away from sockets and light switches, and unplug all electrical items.</p>
+              <p>Of course. You don't have to be there, though: someone aged 18 or over can let us in, or you can arrange access with your tenant, your letting agent or a key safe.</p>
             </div>
           </details>
           <p class="faq-more">Can't find your answer? Email <a href="mailto:bookings@testmyelectrics.com" data-email-link><span data-email>bookings@testmyelectrics.com</span></a></p>
