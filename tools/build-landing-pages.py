@@ -854,7 +854,11 @@ pages.append(build(
     own_canonical=True,
 ))
 
-pages.append(build(
+# 7 Dec 2026: /eicr-certificate is now built from scratch by tools/build-flagship.py (landing page test, see
+# eicr-field-pro/docs/google-ads/testmyelectrics/lpe-test-log.md). Set TEMPLATE_CERT = True to go back to this version.
+TEMPLATE_CERT = False
+if TEMPLATE_CERT:
+  pages.append(build(
     'eicr-certificate',
     'EICR certificate from £79 + VAT | Essex & East London | testmyelectrics.com',
     'Get your EICR certificate from £79 + VAT. NAPIT-registered electricians across Essex and East London. Emailed '
