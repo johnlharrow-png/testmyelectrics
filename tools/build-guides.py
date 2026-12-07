@@ -20,9 +20,19 @@ CIRCUITS = cfg('EICR_DOM.included')
 EXTRA = f'{pspan("EICR_DOM.extra")} + VAT'
 
 
-def hero(eyebrow, h1, lead, card, actions=None):
+# A guide that Google ads land on (7 Dec 2026, landing page test: [eicr cost] -> /eicr-cost) carries what the ad
+# pages carry: Wayne's photo strip (his rule: the photo goes on every page an ad click lands on) and links to the
+# public registers, so the "NAPIT registered" and "TrustMark Approved" lines in the ads can be checked on the page.
+AD_PAGE_BY = '''<div class="bo-who eg-who">
+            <picture><source type="image/webp" srcset="/assets/img/wayne-112.webp 2x, /assets/img/wayne-168.webp 3x"><img src="/assets/img/wayne-168.jpg" alt="Wayne Harrow" width="56" height="56" decoding="async"></picture>
+            <p><strong>Written by Wayne Harrow, your electrician for Essex &amp; East London</strong><span><a href="https://search.napit.org.uk/" target="_blank" rel="noopener">NAPIT registered no. 64559</a> · <a href="https://www.trustmark.org.uk/firms/UK%20Sustainability%20Group%20Limited-2585335-CM3%208AB?id=f4fbdf56-447c-4bb0-abc3-0ff2ad235b8d" target="_blank" rel="noopener">TrustMark licence 2585335</a></span></p>
+          </div>'''
+
+
+def hero(eyebrow, h1, lead, card, actions=None, ad_page=False):
     # Straight into the booking app (data-book), not to another page first (Wayne, 25 Nov 2026)
     actions = actions or f'<a class="btn btn-volt" href="/#book" data-book="EICR_DOM"><span>Book an EICR from {EICR_FROM}</span></a>'
+    by = AD_PAGE_BY if ad_page else '<p class="eg-by">Written by the NAPIT-registered electricians at testmyelectrics.com.</p>'
     return f'''    <section class="eg-hero" aria-labelledby="eg-title">
       <div class="container eg-hero-inner">
         <div>
@@ -30,7 +40,7 @@ def hero(eyebrow, h1, lead, card, actions=None):
           <h1 id="eg-title">{h1}</h1>
           <p class="eg-lead">{lead}</p>
           <div class="eg-actions">{actions}</div>
-          <p class="eg-by">Written by the NAPIT-registered electricians at testmyelectrics.com.</p>
+          {by}
         </div>
 {card}
       </div>
@@ -126,7 +136,10 @@ pages.append(build_page(
                  ('4 bedrooms', pspan('EICR_DOM.bed4'), 'eg-price'),
                  ('5 bedrooms', pspan('EICR_DOM.bed5'), 'eg-price'),
                  ('6 bedrooms', pspan('EICR_DOM.bed6'), 'eg-price'),
-             ], f'<span>Up to {CIRCUITS} circuits included</span><span>{EXTRA} each extra</span>')),
+             ], f'<span>Up to {CIRCUITS} circuits included</span><span>{EXTRA} each extra</span>'),
+             # [eicr cost] lands here; its ads say "Book Your EICR Online" (Google: mirror the ad's call to action)
+             actions='<a class="btn btn-volt" href="/#book" data-book="EICR_DOM"><span>Book your EICR online</span></a>',
+             ad_page=True),
         section('eg-inc', 'What the price includes', checks(
             ('check', 'A full inspection and test', 'Your wiring, fuse board, sockets, switches and lights, checked against the UK wiring regulations (BS 7671).'),
             ('bolt', f'Up to {CIRCUITS} circuits', 'Most homes have 8 or fewer. Our electrician counts them on the day.'),
