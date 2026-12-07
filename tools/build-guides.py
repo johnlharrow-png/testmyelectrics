@@ -171,7 +171,7 @@ pages.append(build_page(
         faq_section(COST_FAQ, 'EICR cost questions'),
         more_guides('eicr-cost'),
         cta('Get your exact price', f'Pop in your postcode and the size of your home to see dates and the full price. From {EICR_FROM}, '
-            'NAPIT-registered electricians across Essex and East London.'),
+            'NAPIT-registered electricians across Essex and East London.', button='Book your EICR online'),
     ),
     COST_FAQ, NOTE))
 

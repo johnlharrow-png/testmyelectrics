@@ -125,13 +125,14 @@ def more_guides(current):
 '''
 
 
-def cta(h2, text, src=''):
+def cta(h2, text, src='', button='Check dates &amp; prices'):
+    # button: a guide that Google ads land on says what its ads say (7 Dec 2026, /eicr-cost: "Book your EICR online")
     src = f'\n        <p class="eg-src">{src}</p>' if src else ''
     return f'''    <section class="bo-section eg-cta" aria-labelledby="eg-book">
       <div class="container">
         <h2 id="eg-book">{h2}</h2>
         <p>{text}</p>
-        <a class="btn btn-volt" href="/#book" data-book="EICR_DOM">Check dates &amp; prices</a>{src}
+        <a class="btn btn-volt" href="/#book" data-book="EICR_DOM">{button}</a>{src}
       </div>
     </section>
 '''
